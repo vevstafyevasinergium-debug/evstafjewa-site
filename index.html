@@ -545,6 +545,12 @@ footer{grid-column:2;display:flex;justify-content:space-between;padding:22px 8px
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+/* Профи.ру: мягкое вращение иллюстрации в перспективе. */
+.profi-orbit{display:flex;align-items:center;justify-content:center;padding:78px 14px 24px;perspective:900px}
+.profi-orbit img{width:100%;height:100%;object-fit:contain;animation:profiTurn 9s ease-in-out infinite;filter:drop-shadow(0 18px 16px rgba(64,49,111,.14))}
+@keyframes profiTurn{0%,100%{transform:rotateY(-16deg) rotateZ(-3deg) translateY(3px)}50%{transform:rotateY(16deg) rotateZ(3deg) translateY(-8px)}}
+.case-lead-multiline{white-space:pre-line}
+.case-slides.gallery .case-gal-video.profi-video{aspect-ratio:4/5;background:#f3f2ee}
 </style>
 </head>
 <body>
@@ -600,8 +606,8 @@ footer{grid-column:2;display:flex;justify-content:space-between;padding:22px 8px
         </button>
       </div>
       <div class="tabs" role="tablist">
-        <button class="on" data-f="all">Все<sup>15</sup></button>
-        <button data-f="design">Дизайн<sup>08</sup></button>
+        <button class="on" data-f="all">Все<sup>16</sup></button>
+        <button data-f="design">Дизайн<sup>09</sup></button>
         <button data-f="ai">AI-контент<sup>07</sup></button>
         <a class="to-about" href="#about">Обо мне <span aria-hidden="true">↓</span></a>
       </div>
@@ -775,6 +781,15 @@ const WORKS = [
     } },
   { cat:"design", title:"NEST", sub:"Концепция мобильного приложения", kind:"clips", size:"l", color:"#ffffff", url:"https://www.behance.net/gallery/256129933/NEST-is-a-mobile-app-concept-designed",
     clips:["assets/works/nest/nest-white.mp4"], media:[] },
+  { cat:"design", id:"profi-social", title:"Профи.ру", sub:"Из статики в движение · SMM + AI", kind:"profi-orbit", size:"l", color:"#eeedf8", cover:"assets/works/profi/cover.webp",
+    case: {
+      name:"Профи.ру — из статики в движение",
+      lead:"Для соцсетей Профи.ру я придумала серию миниатюрных интерьеров. В карточках о ремонте ванная раскладывается на детали, а в ролике об уборке комната постепенно преображается.\n\nЯ разработала концепцию и визуальный стиль, выбрала палитру и типографику, а затем собрала финальные макеты и ролик. Создание 3D-иллюстраций и анимацию я поручила ИИ.",
+      tags:["SMM-дизайн", "Концепция", "Визуальный стиль", "AI · 3D и анимация"],
+      gallery:true,
+      slides:["assets/works/profi/slide-1.jpg", "assets/works/profi/slide-2.jpg", "assets/works/profi/slide-3.jpg", "assets/works/profi/slide-4.jpg", "assets/works/profi/slide-5.jpg", {video:"assets/works/profi/animation.mp4", portrait:true}]
+    }
+  },
   { cat:"design", title:"Vivecto — раздел OEM", sub:"Веб-дизайн · калькулятор трафика", kind:"demo", size:"wt", mfit:1200/900, color:"#ffffff", url:"https://www.behance.net/gallery/238968969/razdel-OEM-dlja-sajta-Vivecto",
     video:"assets/works/vivecto/oem.mp4", w:1200, h:760, media:[] },
   { cat:"ai", title:"VERTEX Elevator Group", sub:"Концептуальная рекламная кампания", kind:"still", size:"l", fit:380/681, color:"#1a1a1a", fg:"#fff", w:380, h:681, cover:"assets/works/vertex/cover2.webp", fill:true, trim:true, id:"vertex", url:"https://www.behance.net/gallery/251567885/VERTEX-Elevator-Group-Fictional-Advertising-Campaign",
@@ -992,6 +1007,9 @@ function buildStage(p) {
     const L = ([src, x, y, w, h], cls) => `<img class="${cls}" src="${src}" alt="" decoding="async" style="left:${pc(x, p.w)};top:${pc(y, p.h)};width:${pc(w, p.w)};height:${pc(h, p.h)}">`;
     st.innerHTML = `<div class="lay" style="aspect-ratio:${p.w}/${p.h};--ar:${p.w / p.h}">${L(p.main, "ms-main")}</div><img class="ms-left" src="${p.left[0]}" alt="" decoding="async"><img class="ms-top" src="${p.top[0]}" alt="" decoding="async">`;
   }
+  if (p.kind === "profi-orbit") {
+    st.innerHTML = `<img src="${p.cover}" alt="" decoding="async" loading="lazy">`;
+  }
   if (p.kind === "still") {
     st.innerHTML = `<div class="lay${p.fade ? " fade" : ""}${p.fill ? " fill" : ""}" style="aspect-ratio:${p.w}/${p.h};--ar:${p.w / p.h}"><img src="${p.cover}" alt="" decoding="async"></div>` + (p.fg === "#fff" ? `<i class="reel-shade"></i>` : "");
   }
@@ -1096,6 +1114,7 @@ function openCase(p) {
   lastFocus = document.activeElement;
   document.getElementById("caseTitle").textContent = c.name || p.title;
   document.getElementById("caseLead").textContent = c.lead;
+  document.getElementById("caseLead").classList.toggle("case-lead-multiline", p.id === "profi-social");
   document.getElementById("caseTags").innerHTML = c.tags.map(t => `<span>${t}</span>`).join("");
   caseVideo.hidden = !c.video;
   if (c.video) { caseVideo.src = c.video; caseVideo.poster = c.poster || p.poster || ""; }
@@ -1109,7 +1128,7 @@ function openCase(p) {
     : Array.isArray(src)
     ? `<div class="case-row">${src.map((s2, j) => imgTag(s2, i * 10 + j)).join("")}</div>`
     : typeof src === "object" && c.gallery
-    ? `<video class="case-gal-video" src="${src.video}" poster="${src.poster || ""}" controls playsinline preload="metadata"></video>`
+    ? `<video class="case-gal-video${src.portrait ? " profi-video" : ""}" src="${src.video}" poster="${src.poster || ""}" controls playsinline preload="metadata"></video>`
     : typeof src === "object"
     ? `<div class="case-inline-video${src.vertical ? " vert" : ""}"><video src="${src.video}" poster="${src.poster || ""}" controls playsinline preload="metadata"></video></div>`
     : `<img src="${src}" alt="${c.name || p.title}: слайд ${i + 1}" loading="${i < 2 ? "eager" : "lazy"}" decoding="async">`).join("");
@@ -1357,4 +1376,5 @@ newGame();
 </script>
 </body>
 </html>
+
 

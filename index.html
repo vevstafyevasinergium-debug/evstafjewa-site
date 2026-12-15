@@ -545,10 +545,8 @@ footer{grid-column:2;display:flex;justify-content:space-between;padding:22px 8px
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
-/* Профи.ру: мягкое вращение иллюстрации в перспективе. */
-.profi-orbit{display:flex;align-items:center;justify-content:center;padding:78px 14px 24px;perspective:900px}
-.profi-orbit img{width:100%;height:100%;object-fit:contain;animation:profiTurn 9s ease-in-out infinite;filter:drop-shadow(0 18px 16px rgba(64,49,111,.14))}
-@keyframes profiTurn{0%,100%{transform:rotateY(-16deg) rotateZ(-3deg) translateY(3px)}50%{transform:rotateY(16deg) rotateZ(3deg) translateY(-8px)}}
+.profi-cover{display:flex;align-items:center;justify-content:center;padding:78px 14px 24px}
+.profi-cover img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 16px rgba(64,49,111,.14))}
 .case-lead-multiline{white-space:pre-line}
 .case-slides.gallery .case-gal-video.profi-video{aspect-ratio:4/5;background:#f3f2ee}
 </style>
@@ -781,7 +779,7 @@ const WORKS = [
     } },
   { cat:"design", title:"NEST", sub:"Концепция мобильного приложения", kind:"clips", size:"l", color:"#ffffff", url:"https://www.behance.net/gallery/256129933/NEST-is-a-mobile-app-concept-designed",
     clips:["assets/works/nest/nest-white.mp4"], media:[] },
-  { cat:"design", id:"profi-social", title:"Профи.ру", sub:"Из статики в движение · SMM + AI", kind:"profi-orbit", size:"l", color:"#eeedf8", cover:"assets/works/profi/cover.webp",
+  { cat:"design", id:"profi-social", title:"Профи.ру", sub:"Из статики в движение · SMM + AI", kind:"profi-cover", size:"l", color:"#ffffff", cover:"assets/works/profi/cover.webp",
     case: {
       name:"Профи.ру — из статики в движение",
       lead:"Для соцсетей Профи.ру я придумала серию миниатюрных интерьеров. В карточках о ремонте ванная раскладывается на детали, а в ролике об уборке комната постепенно преображается.\n\nЯ разработала концепцию и визуальный стиль, выбрала палитру и типографику, а затем собрала финальные макеты и ролик. Создание 3D-иллюстраций и анимацию я поручила ИИ.",
@@ -1007,7 +1005,7 @@ function buildStage(p) {
     const L = ([src, x, y, w, h], cls) => `<img class="${cls}" src="${src}" alt="" decoding="async" style="left:${pc(x, p.w)};top:${pc(y, p.h)};width:${pc(w, p.w)};height:${pc(h, p.h)}">`;
     st.innerHTML = `<div class="lay" style="aspect-ratio:${p.w}/${p.h};--ar:${p.w / p.h}">${L(p.main, "ms-main")}</div><img class="ms-left" src="${p.left[0]}" alt="" decoding="async"><img class="ms-top" src="${p.top[0]}" alt="" decoding="async">`;
   }
-  if (p.kind === "profi-orbit") {
+  if (p.kind === "profi-cover") {
     st.innerHTML = `<img src="${p.cover}" alt="" decoding="async" loading="lazy">`;
   }
   if (p.kind === "still") {
